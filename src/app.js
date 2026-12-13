@@ -76,11 +76,16 @@ function renderSetup() {
 function renderOverview() {
   const week = state.week, phase = phaseIndex(week), easy = isEasyWeek(week), done = completedWeek(week);
   $('plan-link').textContent = `Plan week ${week}`;
-  $('week-label').textContent = `Week ${week} · Strength`;
+  $('week-label').textContent = `Week ${week}`;
+  $('week-back').disabled = week === 1;
+  $('week-forward').disabled = week === 52;
+  $('phase-note').textContent = `${phases[phase].title}${easy ? ' · Easy week' : ''}`;
+  $('week-tally').textContent = `${done} of 3 sessions`;
   $('quick-days').innerHTML = DAYS.map(day => {
     const count = countDay(week, day);
     const total = workouts[phase][day].length;
     return `<button type="button" data-select-day="${day}" aria-pressed="${state.day === day}">
+      <small>${usualDay(day).slice(0, 3)}</small>
       <strong>Day ${day}</strong><small>${count === total ? 'Complete ✓' : `${count} / ${total} done`}</small>
       <progress aria-label="Day ${day} movements" value="${count}" max="${total}"></progress>
     </button>`;
@@ -229,6 +234,8 @@ document.addEventListener('visibilitychange', paintTimer);
 
 for (let week = 1; week <= 52; week++) $('week-select').add(new Option(`Week ${week} · ${phases[phaseIndex(week)].title}`, String(week)));
 $('week-select').addEventListener('change', event => setWeek(Number(event.target.value)));
+$('week-back').onclick = () => setWeek(Math.max(1, state.week - 1));
+$('week-forward').onclick = () => setWeek(Math.min(52, state.week + 1));
 $('start-date').addEventListener('change', event => { state.startDate = event.target.value; persist(); render(); announce('Start date updated.'); });
 $('current-week').addEventListener('click', () => {
   if (!state.startDate) { $('start-date').closest('details').open = true; $('start-date').focus(); announce('Set a start date first to find your current week.'); return; }

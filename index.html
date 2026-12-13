@@ -43,7 +43,15 @@
         <p class="hero-lead">Three strength sessions a week, with cardio and mobility at your pace. A free 52-week plan for home.</p>
         <div class="hero-actions"><a class="button primary" href="#plan"><span id="plan-link">Plan week 1</span> <span aria-hidden="true">↗</span></a><a class="text-link" href="#how-it-works">How it works <span aria-hidden="true">↓</span></a></div>
         <section id="week-shortcuts" aria-labelledby="week-label" hidden>
-          <div class="week-caption"><h2 id="week-label"></h2><a href="#progress">My progress ↗</a></div>
+          <div class="week-caption">
+            <div class="week-turn">
+              <button id="week-back" aria-label="Previous week">‹</button>
+              <h2 id="week-label" aria-live="polite"></h2>
+              <button id="week-forward" aria-label="Next week">›</button>
+            </div>
+            <a href="#progress">My progress ↗</a>
+          </div>
+          <div class="phase-preview"><span id="phase-note"></span><span id="week-tally"></span></div>
           <div id="quick-days"></div>
         </section>
       </div>
