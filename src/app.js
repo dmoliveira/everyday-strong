@@ -75,6 +75,17 @@ function renderSetup() {
 }
 function renderOverview() {
   const week = state.week, phase = phaseIndex(week), easy = isEasyWeek(week), done = completedWeek(week);
+  $('plan-link').textContent = `Plan week ${week}`;
+  $('week-label').textContent = `Week ${week} · Strength`;
+  $('quick-days').innerHTML = DAYS.map(day => {
+    const count = countDay(week, day);
+    const total = workouts[phase][day].length;
+    return `<button type="button" data-select-day="${day}" aria-pressed="${state.day === day}">
+      <strong>Day ${day}</strong><small>${count === total ? 'Complete ✓' : `${count} / ${total} done`}</small>
+      <progress aria-label="Day ${day} movements" value="${count}" max="${total}"></progress>
+    </button>`;
+  }).join('');
+  $('week-shortcuts').hidden = false;
   $('week-select').value = String(week);
   $('start-date').value = state.startDate;
   $('week-overview').innerHTML = `<div class="week-banner"><div><span class="micro-label">WEEK ${week} OF 52 · PHASE ${phase + 1}</span><h3>${esc(phases[phase].title)}</h3><p>${esc(phases[phase].goal)}</p></div><span class="week-badge">${easy ? 'EASY / REVIEW WEEK ✳' : 'YOU’VE GOT THIS ✳'}</span><div class="week-progress"><span class="micro-label">THIS WEEK'S STRENGTH</span><strong>${done} / 3 sessions</strong><div class="meter" role="progressbar" aria-label="Strength sessions completed this week" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${done}"><span style="width:${done / 3 * 100}%"></span></div></div></div><div class="phase-line" role="img" aria-label="Phase ${phase + 1} of 4">${phases.map((_, i) => `<span class="${i === phase ? 'active' : ''}"></span>`).join('')}</div>`;
@@ -225,7 +236,7 @@ $('current-week').addEventListener('click', () => {
 });
 document.addEventListener('click', event => {
   const tab = event.target.closest('[data-select-day]');
-  if (tab) { setDay(tab.dataset.selectDay, !!tab.closest('#schedule')); return; }
+  if (tab) { setDay(tab.dataset.selectDay, !!tab.closest('#schedule, #quick-days')); return; }
   const button = event.target.closest('[data-action]');
   if (!button || button.tagName !== 'BUTTON') return;
   const card = button.closest('[data-exercise]');
